@@ -1,0 +1,16 @@
+services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      SESSION_SECRET: change-me-in-production
+      DATA_FILE: /data/db.json
+    volumes:
+      - tutorflow-data:/data
+      - tutorflow-uploads:/app/uploads
+    restart: unless-stopped
+
+volumes:
+  tutorflow-data:
+  tutorflow-uploads:

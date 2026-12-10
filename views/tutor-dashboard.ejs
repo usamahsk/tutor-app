@@ -1,0 +1,100 @@
+<%- include('partials/header') %>
+
+<section class="page">
+  <div class="container">
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Teacher dashboard</p>
+        <h1>Welcome, <%= user.name.split(' ')[0] %></h1>
+        <p>Publish offerings, schedule sessions and share notes with your students.</p>
+      </div>
+      <div class="page-actions">
+        <a class="btn secondary" href="/tutor/students">Students</a>
+        <a class="btn secondary" href="/tutor/offerings/new">New offering</a>
+        <a class="btn" href="/tutor/sessions/new">Schedule session</a>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="card stat">
+        <div class="stat-label">Offerings</div>
+        <div class="stat-value"><%= totals.offerings %></div>
+      </div>
+      <div class="card stat">
+        <div class="stat-label">Enrolled students</div>
+        <div class="stat-value"><%= totals.students %></div>
+      </div>
+      <div class="card stat">
+        <div class="stat-label">Upcoming sessions</div>
+        <div class="stat-value"><%= totals.upcoming %></div>
+      </div>
+      <div class="card stat">
+        <div class="stat-label">Notes published</div>
+        <div class="stat-value"><%= totals.notes %></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Your offerings</h2>
+        <a class="btn secondary sm" href="/tutor/offerings/new">+ New offering</a>
+      </div>
+      <% if (!offerings.length) { %>
+        <div class="empty">You have no offerings yet. <a href="/tutor/offerings/new">Create your first one →</a></div>
+      <% } else { %>
+        <div class="grid-3">
+          <% offerings.forEach(function(o) { %>
+            <article class="card offering-card">
+              <div class="offering-top"><span class="tag"><%= o.subject %></span></div>
+              <h3><%= o.title %></h3>
+              <p class="offering-desc"><%= o.description %></p>
+              <div class="offering-foot">
+                <span class="price"><%= money(o.price) %></span>
+                <span class="muted small"><%= o.students %> student<%= o.students === 1 ? '' : 's' %> · <%= o.sessions %> session<%= o.sessions === 1 ? '' : 's' %></span>
+              </div>
+              <div class="page-actions">
+                <a class="btn secondary sm" href="/offerings/<%= o.id %>">Public page</a>
+                <a class="btn sm" href="/tutor/sessions/new?offering=<%= o.id %>">Schedule</a>
+              </div>
+            </article>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+
+    <div class="panel mt">
+      <div class="panel-head">
+        <h2>All sessions</h2>
+        <a class="btn secondary sm" href="/tutor/sessions/new">+ Schedule session</a>
+      </div>
+      <% if (!sessions.length) { %>
+        <div class="empty">No sessions yet. <a href="/tutor/sessions/new">Schedule one →</a></div>
+      <% } else { %>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>When</th><th>Offering</th><th>Students</th><th>Notes</th><th>Whiteboard</th><th></th></tr>
+            </thead>
+            <tbody>
+              <% sessions.forEach(function(s) { %>
+                <tr class="<%= isPast(s.startAt) ? 'past' : '' %>">
+                  <td>
+                    <strong><%= fmtDate(s.startAt) %></strong>
+                    <% if (isPast(s.startAt)) { %><span class="badge gray">Past</span><% } else { %><span class="badge green">Upcoming</span><% } %>
+                  </td>
+                  <td><%= s.offering ? s.offering.title : '—' %></td>
+                  <td><%= s.enrolled %></td>
+                  <td><%= s.noteCount %></td>
+                  <td><%= s.whiteboardEnabled ? 'On' : 'Off' %></td>
+                  <td class="right"><a class="btn secondary sm" href="/tutor/sessions/<%= s.id %>">Open</a></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

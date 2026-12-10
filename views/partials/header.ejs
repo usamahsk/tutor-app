@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title><%= title %> · TutorFlow</title>
+  <meta name="description" content="TutorFlow — private 1:1 tutoring on Microsoft Teams, with notes, articles and an optional whiteboard." />
+  <meta name="theme-color" content="#f6f1e6" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,600&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="nav" id="site-nav">
+    <div class="container nav-inner">
+      <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">T</span><span class="brand-name">Tutor<span>Flow</span></span></a>
+
+      <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false"><span></span></button>
+
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="/#sessions">Sessions</a>
+        <a href="/#how">How it works</a>
+        <a href="/#teacher">About</a>
+        <a href="/#packages">Packages</a>
+        <% if (demoMode) { %>
+          <a href="/guide" class="<%= currentPath === '/guide' ? 'active' : '' %>">Guide</a>
+        <% } %>
+        <% if (user) { %>
+          <% if (user.role === 'tutor') { %>
+            <a href="/tutor" class="<%= currentPath.indexOf('/tutor') === 0 ? 'active' : '' %>">Dashboard</a>
+            <a href="/tutor/students" class="<%= currentPath === '/tutor/students' ? 'active' : '' %>">Students</a>
+          <% } else { %>
+            <a href="/student" class="<%= currentPath === '/student' ? 'active' : '' %>">My learning</a>
+          <% } %>
+          <span class="nav-user">
+            <span class="avatar sm"><%= initials(user.name) %></span>
+            <span class="hide-sm"><%= user.name.split(' ')[0] %></span>
+          </span>
+          <form method="post" action="/logout" class="inline">
+            <button class="btn secondary sm" type="submit">Log out</button>
+          </form>
+        <% } else { %>
+          <a href="/login">Log in</a>
+          <a class="btn sm" href="/register">Create account</a>
+        <% } %>
+      </nav>
+    </div>
+  </header>
+  <%- include('demo-bar') %>
+  <main id="content">

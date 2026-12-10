@@ -1,0 +1,39 @@
+  </main>
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">T</span><span class="brand-name">Tutor<span>Flow</span></span></a>
+          <p>Private 1:1 tutoring on Microsoft Teams. Book a session, join the meeting, and keep every note, worksheet and whiteboard in one place.</p>
+          <p class="mb-0"><a href="mailto:hello@example.com">hello@example.com</a></p>
+        </div>
+        <div>
+          <h4>Learn</h4>
+          <a href="/#sessions">Sessions</a>
+          <a href="/#how">How it works</a>
+          <a href="/#packages">Packages</a>
+          <a href="/#faq">FAQ</a>
+        </div>
+        <div>
+          <h4>Students</h4>
+          <a href="/register">Create account</a>
+          <a href="/login">Log in</a>
+          <a href="/student">My learning</a>
+        </div>
+        <div>
+          <h4>Contact</h4>
+          <a href="mailto:hello@example.com">Email</a>
+          <a href="/#sessions">Book a session</a>
+          <a href="/login">Teacher login</a>
+          <% if (demoMode) { %><a href="/guide">Guided demo</a><% } %>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© <%= new Date().getFullYear() %> TutorFlow. Single-teacher deployment.</span>
+        <span>Built with Node, Express and a small JSON store. Postgres in production.</span>
+      </div>
+    </div>
+  </footer>
+  <script src="/app.js"></script>
+</body>
+</html>

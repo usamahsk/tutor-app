@@ -1,0 +1,275 @@
+<%- include('partials/header') %>
+
+<section class="hero">
+  <div class="container hero-inner">
+    <div>
+      <span class="pill"><span class="dot"></span> 1:1 online tutoring on Microsoft Teams</span>
+      <h1>One-to-one lessons that fit <em>your week.</em></h1>
+      <p class="lead">
+        Book a private session<%= teacher ? ' with ' + teacher.name : '' %>, join on Microsoft Teams,
+        and keep every note, worksheet and whiteboard for that lesson in one place.
+      </p>
+      <div class="hero-actions">
+        <a class="btn lg" href="#sessions">Browse sessions</a>
+        <% if (user && user.role === 'tutor') { %>
+          <a class="btn secondary lg" href="/tutor">Teacher dashboard</a>
+        <% } else { %>
+          <a class="btn secondary lg" href="/register">Create student account</a>
+        <% } %>
+      </div>
+      <ul class="trust-list">
+        <li>Private 1:1 only</li>
+        <li>Teams meeting link</li>
+        <li>Notes &amp; files included</li>
+        <li>Optional whiteboard</li>
+      </ul>
+      <% if (demoMode) { %>
+        <p class="demo-cta"><a href="/guide">Reviewing this for a client? Open the guided tour →</a></p>
+      <% } %>
+    </div>
+
+    <div class="hero-card" aria-label="Example session card">
+      <div class="hero-card-top">
+        <span class="preview-label">Lesson preview</span>
+        <span class="muted">Student dashboard</span>
+      </div>
+      <div class="hero-card-body">
+        <div class="hero-session">
+          <div>
+            <p class="eyebrow">Next session</p>
+            <h3>IGCSE Maths — Algebra</h3>
+            <p class="muted small mb-0">Tue, 10:00 · 60 min<%= teacher ? ' · ' + teacher.name : '' %></p>
+          </div>
+          <span class="badge green">Confirmed</span>
+        </div>
+        <a class="btn block" href="#sessions">Join on Teams</a>
+        <ul class="mini-list">
+          <li><span class="ico"><%- icon('note') %></span> Week 1 — Algebra cheat sheet</li>
+          <li><span class="ico"><%- icon('paperclip') %></span> Past paper pack (2019–2023)</li>
+          <li><span class="ico"><%- icon('board') %></span> Whiteboard · optional</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how" class="section">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">How it works</p>
+      <h2 class="section-title">Register, enroll, join — no tutorial needed</h2>
+      <p class="section-sub">Three simple steps. Everything you need is on your dashboard.</p>
+    </div>
+    <div class="grid-3">
+      <div class="step">
+        <span class="step-num">1</span>
+        <h3>Create an account</h3>
+        <p>Free student registration. No app to install, no forms to chase.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">2</span>
+        <h3>Enroll in a session</h3>
+        <p>Pick a subject and offering. Your teacher can also add you directly.</p>
+      </div>
+      <div class="step">
+        <span class="step-num">3</span>
+        <h3>Meet on Teams</h3>
+        <p>Join the 1:1 meeting, then find the notes, files and whiteboard here.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="sessions" class="section alt">
+  <div class="container">
+    <div class="section-head row">
+      <div>
+        <p class="eyebrow">Sessions</p>
+        <h2 class="section-title">Available 1:1 offerings</h2>
+        <p class="section-sub">Every session is private, one student at a time.</p>
+      </div>
+      <% if (user && user.role === 'tutor') { %>
+        <a class="btn" href="/tutor/offerings/new">+ New offering</a>
+      <% } else if (user) { %>
+        <a class="btn secondary" href="/student">My learning</a>
+      <% } else { %>
+        <a class="btn secondary" href="/register">Create an account</a>
+      <% } %>
+    </div>
+
+    <% if (!offerings.length) { %>
+      <div class="card empty">No offerings yet. Check back soon.</div>
+    <% } else { %>
+      <div class="grid-3">
+        <% offerings.forEach(function(o) { %>
+          <article class="card offering-card">
+            <div class="offering-top">
+              <span class="tag"><%= o.subject %></span>
+              <% if (enrolledIds && enrolledIds.includes(o.id)) { %><span class="badge green">Enrolled</span><% } %>
+            </div>
+            <h3><a href="/offerings/<%= o.id %>"><%= o.title %></a></h3>
+            <p class="offering-desc"><%= o.description %></p>
+            <div class="offering-meta">
+              <span class="avatar"><%= initials(teacher ? teacher.name : 'T') %></span>
+              <span class="small"><%= teacher ? teacher.name : 'Teacher' %><br /><span class="muted"><%= o.level || 'All levels' %></span></span>
+            </div>
+            <div class="offering-foot">
+              <span class="price"><%= money(o.price) %><span class="muted small"> / session</span></span>
+              <span class="muted small"><%= fmtTime(o.durationMin) %> · <%= o.sessions %> upcoming</span>
+            </div>
+            <a class="btn block" href="/offerings/<%= o.id %>">View &amp; enroll</a>
+          </article>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<section id="teacher" class="section">
+  <div class="container grid-2">
+    <div>
+      <p class="eyebrow">About your teacher</p>
+      <h2 class="section-title"><%= teacher ? teacher.name : 'Your teacher' %></h2>
+      <p>
+        <%= teacher ? teacher.bio : 'A dedicated one-to-one tutor focused on steady progress, clear explanations and exam confidence.' %>
+      </p>
+      <div class="skill-row">
+        <span class="tag">Mathematics</span>
+        <span class="tag">English</span>
+        <span class="tag">Physics</span>
+      </div>
+      <p class="muted small mt">Every lesson is one-to-one. No group calls, no shared slideshows.</p>
+    </div>
+    <div class="panel">
+      <h3>At a glance</h3>
+      <div class="grid-3" style="gap:12px">
+        <div class="stat"><div class="stat-label">Offerings</div><div class="stat-value"><%= stats.offerings %></div></div>
+        <div class="stat"><div class="stat-label">Students</div><div class="stat-value"><%= stats.students %></div></div>
+        <div class="stat"><div class="stat-label">Sessions</div><div class="stat-value"><%= stats.sessions %></div></div>
+      </div>
+      <div class="divider"></div>
+      <h3>What you get</h3>
+      <ul class="small">
+        <li>A private Teams link for each session</li>
+        <li>Written notes and downloadable files</li>
+        <li>An optional whiteboard for working through problems</li>
+        <li>One place for upcoming and past lessons</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Included</p>
+      <h2 class="section-title">Everything a 1:1 lesson needs</h2>
+      <p class="section-sub">Simple by design — not a full LMS you have to learn.</p>
+    </div>
+    <div class="grid-3">
+      <div class="card"><div class="feature"><div class="feature-icon"><%- icon('video') %></div><div><h3>Teams in one click</h3><p>Each session has its own Microsoft Teams link, on your dashboard.</p></div></div></div>
+      <div class="card"><div class="feature"><div class="feature-icon"><%- icon('note') %></div><div><h3>Notes &amp; articles</h3><p>Read the lesson note or download the worksheet, slides or PDF.</p></div></div></div>
+      <div class="card"><div class="feature"><div class="feature-icon"><%- icon('board') %></div><div><h3>Optional whiteboard</h3><p>A drawing board per session for maths, diagrams and sketches.</p></div></div></div>
+      <div class="card"><div class="feature"><div class="feature-icon"><%- icon('calendar') %></div><div><h3>Calendar invite</h3><p>Add any session to Google, Outlook or Teams with one click.</p></div></div></div>
+      <div class="card"><div class="feature"><div class="feature-icon"><%- icon('lock') %></div><div><h3>Private by default</h3><p>Only enrolled students can open a session, its notes or its files.</p></div></div></div>
+      <div class="card"><div class="feature"><div class="feature-icon"><%- icon('teacher') %></div><div><h3>One teacher, full attention</h3><p>A focused space for a single tutor's students — no marketplace.</p></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="packages" class="section">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Packages</p>
+      <h2 class="section-title">Pay per session or save with a pack</h2>
+      <p class="section-sub">Final prices are set per offering. Packs are arranged with your teacher.</p>
+    </div>
+    <div class="grid-3 pricing">
+      <div class="card plan">
+        <h3>Single session</h3>
+        <div class="plan-price">from £20 <small>/ session</small></div>
+        <p>Try a lesson with no commitment.</p>
+        <ul>
+          <li>One private 1:1 session</li>
+          <li>Teams meeting link</li>
+          <li>Notes &amp; articles</li>
+          <li>Optional whiteboard</li>
+        </ul>
+        <a class="btn secondary block" href="#sessions">Choose an offering</a>
+      </div>
+      <div class="card plan featured">
+        <span class="badge plan-badge">Most popular</span>
+        <h3>5-session pack</h3>
+        <div class="plan-price">save 10%</div>
+        <p>For steady weekly progress.</p>
+        <ul>
+          <li>Five private sessions</li>
+          <li>Priority time slots</li>
+          <li>All notes &amp; materials</li>
+          <li>Progress check-ins</li>
+        </ul>
+        <a class="btn block" href="/register">Create an account</a>
+      </div>
+      <div class="card plan">
+        <h3>10-session pack</h3>
+        <div class="plan-price">save 20%</div>
+        <p>Exam prep and long-term goals.</p>
+        <ul>
+          <li>Ten private sessions</li>
+          <li>Priority time slots</li>
+          <li>All notes &amp; materials</li>
+          <li>Progress check-ins</li>
+        </ul>
+        <a class="btn secondary block" href="/register">Create an account</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq" class="section alt">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">FAQ</p>
+      <h2 class="section-title">Common questions</h2>
+    </div>
+    <div class="faq">
+      <details>
+        <summary>Do I need to install anything?</summary>
+        <div class="faq-body">No. Create an account in the browser, enroll, and join the session through the Microsoft Teams link on your dashboard. Teams opens in the browser or its desktop app.</div>
+      </details>
+      <details>
+        <summary>How do I join a lesson?</summary>
+        <div class="faq-body">Log in, open <strong>My learning</strong>, and press <strong>Join Teams</strong> next to the upcoming session. The link is only visible to enrolled students.</div>
+      </details>
+      <details>
+        <summary>Can I download notes and worksheets?</summary>
+        <div class="faq-body">Yes. Any file your teacher attaches appears on the session page and can be downloaded. Notes are also readable in the page.</div>
+      </details>
+      <details>
+        <summary>Is the whiteboard inside Teams?</summary>
+        <div class="faq-body">The whiteboard is an optional page in this site, separate from the Teams meeting. Your teacher may also use Teams' own whiteboard during the call.</div>
+      </details>
+      <details>
+        <summary>What if I need to reschedule?</summary>
+        <div class="faq-body">Contact your teacher using the email in the footer. Sessions and refunds are arranged directly with them.</div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="cta-band">
+      <div>
+        <h2>Ready for your first lesson?</h2>
+        <p>Create a student account, pick an offering and join on Teams.</p>
+      </div>
+      <div class="hero-actions">
+        <a class="btn lg" href="/register">Create student account</a>
+        <a class="btn secondary lg" href="/login">I already have one</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

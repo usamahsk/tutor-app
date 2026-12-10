@@ -1,0 +1,91 @@
+<%- include('partials/header') %>
+
+<section class="page">
+  <div class="container">
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">People</p>
+        <h1>Students</h1>
+        <p>Everyone who has an account, what they are enrolled in and their next session.</p>
+      </div>
+      <div class="page-actions">
+        <a class="btn secondary" href="/tutor">Back to dashboard</a>
+      </div>
+    </div>
+
+    <div class="stat-grid">
+      <div class="card stat">
+        <div class="stat-label">Student accounts</div>
+        <div class="stat-value"><%= students.length %></div>
+      </div>
+      <div class="card stat">
+        <div class="stat-label">Enrolled</div>
+        <div class="stat-value"><%= enrolledCount %></div>
+      </div>
+      <div class="card stat">
+        <div class="stat-label">Not enrolled yet</div>
+        <div class="stat-value"><%= students.length - enrolledCount %></div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <label class="search" for="student-search">
+        <input id="student-search" type="search" placeholder="Search by name or email…" />
+      </label>
+    </div>
+
+    <% if (!students.length) { %>
+      <div class="panel empty">No students yet. Students appear here after they register.</div>
+    <% } else { %>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Student</th><th>Enrollments</th><th>Next session</th><th></th></tr>
+          </thead>
+          <tbody>
+            <% students.forEach(function(s) { %>
+              <tr data-student-row data-search="<%= (s.name + ' ' + s.email + ' ' + s.enrollments.map(function(e){ return e.offering ? e.offering.title : ''; }).join(' ')).toLowerCase() %>">
+                <td>
+                  <div class="people" style="gap:8px">
+                    <span class="avatar sm"><%= initials(s.name) %></span>
+                    <span>
+                      <strong><%= s.name %></strong><br />
+                      <span class="muted small"><%= s.email %></span>
+                    </span>
+                  </div>
+                </td>
+                <td>
+                  <% if (!s.enrollments.length) { %>
+                    <span class="badge gray">Not enrolled</span>
+                  <% } else { %>
+                    <div class="stack" style="gap:6px">
+                      <% s.enrollments.forEach(function(e) { %>
+                        <span class="small"><a href="/offerings/<%= e.offeringId %>"><%= e.offering ? e.offering.title : 'Offering' %></a> <span class="muted">· <%= e.offering ? money(e.offering.price) : '' %></span></span>
+                      <% }) %>
+                    </div>
+                  <% } %>
+                </td>
+                <td>
+                  <% if (s.upcoming) { %>
+                    <strong class="small"><%= fmtDate(s.upcoming.startAt) %></strong>
+                  <% } else { %>
+                    <span class="muted small">—</span>
+                  <% } %>
+                </td>
+                <td class="right">
+                  <% if (s.enrollments.length) { %>
+                    <a class="btn secondary sm" href="/offerings/<%= s.enrollments[0].offeringId %>">Manage</a>
+                  <% } else { %>
+                    <span class="muted small">—</span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

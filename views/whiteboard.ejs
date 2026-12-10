@@ -1,0 +1,29 @@
+<%- include('partials/header') %>
+
+<section class="wb-page">
+  <div class="container">
+    <div class="wb-toolbar">
+      <div>
+        <a class="back" href="/sessions/<%= session.id %>">← Back to session</a>
+        <h1 style="font-size:1.35rem;margin:6px 0 0">Whiteboard</h1>
+        <p class="muted small mb-0"><%= offering ? offering.title : 'Session' %> · <%= fmtDate(session.startAt) %></p>
+      </div>
+      <div class="wb-tools">
+        <button class="btn secondary sm" data-tool="pen" aria-pressed="true">Pen</button>
+        <button class="btn secondary sm" data-tool="eraser" aria-pressed="false">Eraser</button>
+        <input type="color" id="wb-color" value="#1f2937" title="Colour" aria-label="Pen colour" />
+        <input type="range" id="wb-size" min="1" max="24" value="4" title="Brush size" aria-label="Brush size" />
+        <button class="btn secondary sm" id="wb-clear">Clear</button>
+        <button class="btn sm" id="wb-save">Save PNG</button>
+      </div>
+    </div>
+    <p class="muted small">This board is local to your browser. Use Teams' own whiteboard for live drawing during the call.</p>
+    <div class="wb-canvas-wrap">
+      <canvas id="wb-canvas"></canvas>
+    </div>
+  </div>
+</section>
+
+<script src="/whiteboard.js"></script>
+
+<%- include('partials/footer') %>

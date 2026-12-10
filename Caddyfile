@@ -1,0 +1,9 @@
+# Caddy reverse proxy for the VPS deploy (docker-compose.prod.yml).
+# Caddy fetches and renews the TLS certificate automatically.
+#
+#   DOMAIN=demo.yourdomain.com SESSION_SECRET=... docker compose -f docker-compose.prod.yml up -d --build
+
+{$DOMAIN:localhost} {
+  encode zstd gzip
+  reverse_proxy app:3000
+}

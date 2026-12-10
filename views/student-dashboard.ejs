@@ -1,0 +1,99 @@
+<%- include('partials/header') %>
+
+<section class="page">
+  <div class="container">
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">My learning</p>
+        <h1>Hi <%= user.name.split(' ')[0] %>, ready to learn?</h1>
+        <p>Your sessions, Teams links, notes and whiteboards live here.</p>
+      </div>
+      <div class="page-actions">
+        <a class="btn secondary" href="/#sessions">Browse sessions</a>
+      </div>
+    </div>
+
+    <% if (!myOfferings.length) { %>
+      <div class="panel empty">
+        <p>You are not enrolled in anything yet.</p>
+        <a class="btn" href="/#sessions">Browse offerings</a>
+      </div>
+    <% } else { %>
+      <div class="stack">
+        <% myOfferings.forEach(function(o) { %>
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <span class="tag"><%= o.subject %></span>
+                <h2 style="margin-top:8px"><%= o.title %></h2>
+                <p class="muted small mb-0">with <%= o.tutor ? o.tutor.name : 'Teacher' %> · <%= money(o.price) %> / session · <%= fmtTime(o.durationMin) %></p>
+              </div>
+              <a class="btn secondary sm" href="/offerings/<%= o.id %>">Offering details</a>
+            </div>
+
+            <% if (!o.sessions.length) { %>
+              <p class="muted small">No sessions scheduled yet — your teacher will add them.</p>
+            <% } else { %>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>When</th><th>Duration</th><th>Materials</th><th></th></tr></thead>
+                  <tbody>
+                    <% o.sessions.forEach(function(s) { %>
+                      <tr class="<%= isPast(s.startAt) ? 'past' : '' %>">
+                        <td>
+                          <strong><%= fmtDate(s.startAt) %></strong>
+                          <% if (isPast(s.startAt)) { %><span class="badge gray">Past</span><% } else { %><span class="badge green">Upcoming</span><% } %>
+                        </td>
+                        <td><%= fmtTime(s.durationMin) %></td>
+                        <td><%= s.noteCount %> item<%= s.noteCount === 1 ? '' : 's' %></td>
+                        <td class="right">
+                          <div class="row-actions">
+                            <a class="btn secondary sm" href="/sessions/<%= s.id %>">Open</a>
+                            <% if (!isPast(s.startAt)) { %>
+                              <a class="btn sm" href="<%= s.teamsUrl %>" target="_blank" rel="noopener">Join Teams</a>
+                            <% } %>
+                          </div>
+                        </td>
+                      </tr>
+                    <% }) %>
+                  </tbody>
+                </table>
+              </div>
+            <% } %>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+
+    <div class="panel mt">
+      <div class="panel-head">
+        <h2>Other sessions</h2>
+        <a class="btn secondary sm" href="/#sessions">See all</a>
+      </div>
+      <% if (!browse.length) { %>
+        <div class="empty">You are enrolled in everything currently available.</div>
+      <% } else { %>
+        <div class="grid-3">
+          <% browse.forEach(function(o) { %>
+            <article class="card offering-card">
+              <div class="offering-top"><span class="tag"><%= o.subject %></span></div>
+              <h3><a href="/offerings/<%= o.id %>"><%= o.title %></a></h3>
+              <p class="offering-desc"><%= o.description %></p>
+              <div class="offering-meta">
+                <span class="avatar"><%= initials(o.tutor ? o.tutor.name : 'T') %></span>
+                <span class="small"><%= o.tutor ? o.tutor.name : 'Teacher' %><br /><span class="muted"><%= o.level || 'All levels' %></span></span>
+              </div>
+              <div class="offering-foot">
+                <span class="price"><%= money(o.price) %></span>
+                <span class="muted small"><%= fmtTime(o.durationMin) %></span>
+              </div>
+              <a class="btn block" href="/offerings/<%= o.id %>">View &amp; enroll</a>
+            </article>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,30 @@
+<% if (demoMode) { %>
+<div class="demo-bar" role="region" aria-label="Client demo controls">
+  <div class="container demo-bar-inner">
+    <span class="demo-badge"><span class="dot"></span> Client demo</span>
+    <span class="demo-view">
+      <% if (user) { %>
+        Viewing as <strong><%= user.role === 'tutor' ? 'teacher' : 'student' %></strong>
+      <% } else { %>
+        Public visitor view
+      <% } %>
+    </span>
+    <span class="demo-actions">
+      <% if (!user || user.role !== 'tutor') { %>
+        <form method="post" action="/demo/login/tutor">
+          <button class="btn sm" type="submit">View as teacher</button>
+        </form>
+      <% } %>
+      <% if (!user || user.role !== 'student') { %>
+        <form method="post" action="/demo/login/student">
+          <button class="btn secondary sm" type="submit">View as student</button>
+        </form>
+      <% } %>
+      <a class="btn ghost sm" href="/guide">Guided tour</a>
+      <form method="post" action="/demo/reset">
+        <button class="btn ghost sm" type="submit">Reset data</button>
+      </form>
+    </span>
+  </div>
+</div>
+<% } %>

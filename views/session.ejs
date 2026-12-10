@@ -1,0 +1,133 @@
+<%- include('partials/header') %>
+
+<section class="section tight">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="<%= isTutor ? '/tutor' : '/student' %>"><%= isTutor ? 'Dashboard' : 'My learning' %></a>
+      <span>/</span>
+      <span><%= offering ? offering.title : 'Session' %></span>
+    </nav>
+
+    <% if (query.enroll) { %>
+      <div class="alert <%= query.enroll === 'ok' ? 'ok' : '' %>">
+        <% if (query.enroll === 'ok') { %>Student enrolled<%= query.name ? ' — ' + query.name : '' %>.<% } %>
+        <% if (query.enroll === 'exists') { %>That student is already enrolled in this offering.<% } %>
+        <% if (query.enroll === 'notfound') { %>No account found with that email. Ask the student to register first.<% } %>
+        <% if (query.enroll === 'notstudent') { %>That account is a teacher, not a student.<% } %>
+      </div>
+    <% } %>
+    <% if (query.noteError) { %>
+      <div class="alert">Add a note or attach a file before publishing.</div>
+    <% } %>
+
+    <div class="session-head">
+      <div>
+        <p class="eyebrow"><%= offering ? offering.subject : 'Session' %></p>
+        <h1><%= offering ? offering.title : 'Session' %></h1>
+        <div class="session-meta">
+          <span><%- icon('calendar') %> <%= fmtDate(session.startAt) %></span>
+          <span><%- icon('clock') %> <%= fmtTime(session.durationMin) %></span>
+          <span><%- icon('teacher') %> <%= tutor ? tutor.name : 'Teacher' %></span>
+        </div>
+      </div>
+      <div class="session-actions">
+        <% if (isPast(session.startAt)) { %>
+          <span class="badge gray">Past session</span>
+        <% } else { %>
+          <span class="badge green">Upcoming</span>
+        <% } %>
+        <a class="btn" href="<%= session.teamsUrl %>" target="_blank" rel="noopener">Join on Teams ↗</a>
+        <a class="btn secondary" href="/sessions/<%= session.id %>/calendar.ics">Add to calendar</a>
+        <% if (session.whiteboardEnabled) { %>
+          <a class="btn secondary" href="/sessions/<%= session.id %>/whiteboard">Whiteboard</a>
+        <% } %>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div>
+        <h2>Notes &amp; articles</h2>
+        <p class="muted small">Published by your teacher. Files download privately and only for enrolled students.</p>
+        <% if (!notes.length) { %>
+          <div class="card empty">Nothing shared yet.</div>
+        <% } else { %>
+          <% notes.forEach(function(n) { %>
+            <article class="card note">
+              <div class="note-head">
+                <h3><%= n.title %></h3>
+                <span class="muted small nowrap"><%= fmtDate(n.createdAt) %></span>
+              </div>
+              <% if (n.body) { %><div class="note-body"><%= n.body %></div><% } %>
+              <% if (n.body) { %><a class="file-chip" href="/notes/<%= n.id %>/download"><%- icon('download') %> Download note</a><% } %>
+              <% if (n.file) { %>
+                <a class="file-chip" href="/files/<%= n.id %>"><%- icon('paperclip') %> <%= n.originalName || 'Attachment' %></a>
+              <% } %>
+            </article>
+          <% }) %>
+        <% } %>
+
+        <% if (isTutor) { %>
+          <div class="panel mt">
+            <h3>Add a note or article</h3>
+            <p class="muted small">Write an article, attach a PDF/slide/worksheet — or both.</p>
+            <form method="post" action="/tutor/sessions/<%= session.id %>/notes" enctype="multipart/form-data" class="form">
+              <label class="field">Title
+                <input type="text" name="title" placeholder="e.g. Week 2 — Trigonometry basics" />
+              </label>
+              <label class="field">Article / note
+                <textarea name="body" rows="6" placeholder="Write the note students should read…"></textarea>
+              </label>
+              <label class="field">Attachment (optional, max 15 MB)
+                <input type="file" name="file" />
+              </label>
+              <button class="btn" type="submit">Publish to students</button>
+            </form>
+          </div>
+        <% } %>
+      </div>
+
+      <aside>
+        <div class="panel">
+          <h3>Session details</h3>
+          <dl class="detail-list">
+            <dt>Teacher</dt><dd><%= tutor ? tutor.name : 'You' %></dd>
+            <dt>When</dt><dd><%= fmtDate(session.startAt) %></dd>
+            <dt>Duration</dt><dd><%= fmtTime(session.durationMin) %></dd>
+            <dt>Where</dt><dd>Microsoft Teams</dd>
+            <dt>Whiteboard</dt><dd><%= session.whiteboardEnabled ? 'Enabled' : 'Not enabled' %></dd>
+          </dl>
+        </div>
+
+        <% if (isTutor) { %>
+          <div class="panel mt">
+            <h3>Enrolled students (<%= enrolled.length %>)</h3>
+            <% if (!enrolled.length) { %>
+              <p class="muted small">No students yet.</p>
+            <% } else { %>
+              <ul class="people">
+                <% enrolled.forEach(function(e) { %>
+                  <li>
+                    <span class="avatar sm"><%= initials(e.student ? e.student.name : 'S') %></span>
+                    <span><%= e.student ? e.student.name : 'Student' %><br /><span class="muted small"><%= e.student ? e.student.email : '' %></span></span>
+                  </li>
+                <% }) %>
+              </ul>
+            <% } %>
+
+            <div class="divider"></div>
+            <form method="post" action="/tutor/offerings/<%= offering.id %>/enroll" class="form">
+              <input type="hidden" name="back" value="/tutor/sessions/<%= session.id %>" />
+              <label class="field">Add a student by email
+                <input type="email" name="email" placeholder="student@example.com" required />
+                <span class="hint">The student must already have an account.</span>
+              </label>
+              <button class="btn sm" type="submit">Enroll student</button>
+            </form>
+          </div>
+        <% } %>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

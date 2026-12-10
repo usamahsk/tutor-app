@@ -1,0 +1,49 @@
+# Production-ish deploy for a VPS: app + Caddy (automatic HTTPS).
+#
+#   DOMAIN=demo.yourdomain.com SESSION_SECRET="$(openssl rand -hex 32)" \
+#     docker compose -f docker-compose.prod.yml up -d --build
+#
+# Point an A record for DOMAIN at the server first, and open ports 80/443.
+
+services:
+  app:
+    build: .
+    environment:
+      NODE_ENV: production
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET to a long random string}
+      DEMO_MODE: ${DEMO_MODE:-off}
+      DATA_FILE: /data/db.json
+      UPLOAD_DIR: /data/uploads
+      CURRENCY: ${CURRENCY:-£}
+      TIME_ZONE: ${TIME_ZONE:-Europe/London}
+      TZ: ${TZ:-Europe/London}
+      SEED_DEMO: ${SEED_DEMO:-off}
+    volumes:
+      - tutorflow-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN to the public hostname}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - app
+    restart: unless-stopped
+
+volumes:
+  tutorflow-data:
+  caddy-data:
+  caddy-config:

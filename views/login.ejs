@@ -1,0 +1,53 @@
+<%- include('partials/header') %>
+
+<section class="auth-wrap">
+  <div class="card auth-card">
+    <h1>Log in</h1>
+    <p class="muted sub">Welcome back. Your sessions, notes and students are on your dashboard.</p>
+
+    <% if (error) { %><div class="alert"><%= error %></div><% } %>
+
+    <form method="post" action="/login" class="form">
+      <input type="hidden" name="next" value="<%= next %>" />
+      <label class="field">Email
+        <input type="email" name="email" placeholder="you@example.com" autocomplete="email" required />
+      </label>
+      <label class="field">Password
+        <input type="password" name="password" placeholder="••••••••" autocomplete="current-password" required />
+      </label>
+      <button class="btn block" type="submit">Log in</button>
+    </form>
+
+    <p class="auth-foot">New here? <a href="/register">Create a student account</a></p>
+
+    <div class="demo-box">
+      <p class="eyebrow">Demo accounts</p>
+      <p class="small"><strong>Teacher:</strong> tutor@demo.com · password123</p>
+      <p class="small"><strong>Student:</strong> student@demo.com · password123</p>
+      <div class="row">
+        <% if (demoMode) { %>
+          <form method="post" action="/demo/login/tutor">
+            <button class="btn secondary sm" type="submit">Log in as teacher</button>
+          </form>
+          <form method="post" action="/demo/login/student">
+            <button class="btn secondary sm" type="submit">Log in as student</button>
+          </form>
+          <a class="btn ghost sm" href="/guide">Guided tour</a>
+        <% } else { %>
+          <form method="post" action="/login">
+            <input type="hidden" name="email" value="tutor@demo.com" />
+            <input type="hidden" name="password" value="password123" />
+            <button class="btn secondary sm" type="submit">Log in as teacher</button>
+          </form>
+          <form method="post" action="/login">
+            <input type="hidden" name="email" value="student@demo.com" />
+            <input type="hidden" name="password" value="password123" />
+            <button class="btn secondary sm" type="submit">Log in as student</button>
+          </form>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

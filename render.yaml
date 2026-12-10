@@ -1,0 +1,31 @@
+# Render Blueprint — free demo deploy.
+# 1. Push this folder to GitHub.
+# 2. render.com → New → Blueprint → select the repo.
+# 3. Render creates the service and a random SESSION_SECRET.
+#
+# Free plan has an ephemeral filesystem: the JSON demo data resets when the
+# service restarts or redeploys. Attach a paid disk (see README) if you need
+# changes to survive; for a client walkthrough the Reset button covers it.
+
+services:
+  - type: web
+    name: tutorflow-demo
+    runtime: node
+    plan: free
+    region: frankfurt          # closest Render region to the UK
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DEMO_MODE
+        value: "on"            # set to "off" for the teacher's real site
+      - key: CURRENCY
+        value: "£"
+      - key: TIME_ZONE
+        value: Europe/London
+      - key: TZ
+        value: Europe/London
+      - key: SESSION_SECRET
+        generateValue: true

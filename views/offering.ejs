@@ -1,0 +1,115 @@
+<%- include('partials/header') %>
+
+<section class="section tight">
+  <div class="container">
+    <a class="back" href="/#sessions">← All sessions</a>
+
+    <% if (query.enroll) { %>
+      <div class="alert <%= query.enroll === 'ok' ? 'ok' : '' %>">
+        <% if (query.enroll === 'ok') { %>Student enrolled<%= query.name ? ' — ' + query.name : '' %>.<% } %>
+        <% if (query.enroll === 'exists') { %>That student is already enrolled in this offering.<% } %>
+        <% if (query.enroll === 'notfound') { %>No account found with that email. Ask the student to register first.<% } %>
+        <% if (query.enroll === 'notstudent') { %>That account is a teacher, not a student.<% } %>
+      </div>
+    <% } %>
+
+    <div class="grid-2">
+      <div>
+        <span class="tag"><%= offering.subject %></span>
+        <h1 style="margin-top:10px"><%= offering.title %></h1>
+        <p class="lead"><%= offering.description %></p>
+
+        <div class="card teacher-card pad mt">
+          <span class="avatar lg"><%= initials(tutor ? tutor.name : 'T') %></span>
+          <div>
+            <h3><%= tutor ? tutor.name : 'Teacher' %></h3>
+            <p class="muted small mb-0"><%= tutor ? tutor.bio : '' %></p>
+          </div>
+        </div>
+
+        <h2 class="mt">Upcoming sessions</h2>
+        <% if (!sessions.length) { %>
+          <div class="card empty">No sessions scheduled yet.</div>
+        <% } else { %>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>When</th><th>Duration</th><th>Status</th></tr></thead>
+              <tbody>
+                <% sessions.forEach(function(s) { %>
+                  <tr class="<%= isPast(s.startAt) ? 'past' : '' %>">
+                    <td><strong><%= fmtDate(s.startAt) %></strong></td>
+                    <td><%= fmtTime(s.durationMin) %></td>
+                    <td>
+                      <% if (isPast(s.startAt)) { %><span class="badge gray">Past</span><% } else { %><span class="badge green">Open</span><% } %>
+                    </td>
+                  </tr>
+                <% }) %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </div>
+
+      <aside>
+        <div class="panel sticky">
+          <p class="eyebrow">1:1 session</p>
+          <p class="price big"><%= money(offering.price) %><span class="muted small"> / session</span></p>
+          <p class="muted small"><%= fmtTime(offering.durationMin) %> · <%= offering.level || 'All levels' %></p>
+
+          <% if (isOwner) { %>
+            <div class="alert ok">This is your offering. Students can enroll themselves, or you can add them below.</div>
+
+            <form method="post" action="/tutor/offerings/<%= offering.id %>/enroll" class="form">
+              <input type="hidden" name="back" value="/offerings/<%= offering.id %>" />
+              <label class="field">Add a student by email
+                <input type="email" name="email" placeholder="student@example.com" required />
+                <span class="hint">The student must already have an account.</span>
+              </label>
+              <button class="btn block" type="submit">Enroll student</button>
+            </form>
+
+            <div class="divider"></div>
+            <h3>Enrolled (<%= enrolledStudents.length %>)</h3>
+            <% if (!enrolledStudents.length) { %>
+              <p class="muted small">No students yet.</p>
+            <% } else { %>
+              <ul class="people">
+                <% enrolledStudents.forEach(function(s) { %>
+                  <li>
+                    <span class="avatar sm"><%= initials(s.name) %></span>
+                    <span><%= s.name %><br /><span class="muted small"><%= s.email %></span></span>
+                  </li>
+                <% }) %>
+              </ul>
+            <% } %>
+            <a class="btn secondary block mt-s" href="/tutor">Teacher dashboard</a>
+          <% } else if (enrolled) { %>
+            <div class="alert ok">You're enrolled. Sessions appear on your dashboard.</div>
+            <a class="btn block" href="/student">Go to my learning</a>
+          <% } else if (user && user.role === 'student') { %>
+            <form method="post" action="/offerings/<%= offering.id %>/enroll">
+              <button class="btn block" type="submit">Enroll — <%= money(offering.price) %></button>
+            </form>
+            <p class="muted small center mt-s">Demo checkout. Stripe/Razorpay in production.</p>
+          <% } else if (user) { %>
+            <div class="alert">Only students can enroll. Use your teacher dashboard to manage this offering.</div>
+            <a class="btn block" href="/tutor">Teacher dashboard</a>
+          <% } else { %>
+            <a class="btn block" href="/register">Create an account to enroll</a>
+            <p class="muted small center mt-s">Already have one? <a href="/login">Log in</a></p>
+          <% } %>
+
+          <div class="divider"></div>
+          <ul class="plan-checklist">
+            <li>Live 1:1 on Microsoft Teams</li>
+            <li>Notes, articles &amp; files</li>
+            <li>Optional whiteboard</li>
+            <li>Cancel or reschedule with your teacher</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

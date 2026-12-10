@@ -1,0 +1,199 @@
+<%- include('partials/header') %>
+
+<section class="page guide-page">
+  <div class="container">
+    <div class="guide-head">
+      <p class="eyebrow">Client walkthrough</p>
+      <h1>Review the whole product in five minutes</h1>
+      <p class="lead">
+        This is a working demo, not a slide deck. Everything below is clickable and backed by sample data,
+        so you can judge the real flow: public site → teacher publishes → student enrolls → 1:1 session,
+        notes and downloads.
+      </p>
+      <div class="hero-actions">
+        <form method="post" action="/demo/login/tutor">
+          <button class="btn lg" type="submit">Start as teacher</button>
+        </form>
+        <form method="post" action="/demo/login/student">
+          <button class="btn secondary lg" type="submit">Start as student</button>
+        </form>
+        <button class="btn ghost lg" type="button" onclick="window.print()">Print / save as PDF</button>
+      </div>
+      <p class="small muted mt-s">
+        The demo bar at the top of every page switches roles and resets the data at any time.
+        Set <code>DEMO_MODE=off</code> to remove these shortcuts in a real deployment.
+      </p>
+    </div>
+
+    <% if (query.reset) { %>
+      <div class="alert ok">Demo data has been reset. You are back to the original teacher, students, offerings, sessions and notes.</div>
+    <% } %>
+
+    <div class="guide-layout">
+      <div class="stack">
+
+        <article class="card tour-step" id="step-1">
+          <span class="step-num">1</span>
+          <div>
+            <h2>Start with what a student sees</h2>
+            <p>Open the public landing page and scroll it as a prospective student would. Every section answers a real question: what is this, who teaches it, what does it cost, and how do I start.</p>
+            <p class="step-look">Look for: the hero promise, three steps, live offerings pulled from the database, teacher bio, packages and FAQ.</p>
+            <div class="step-actions">
+              <a class="btn sm" href="/">Open landing page</a>
+              <a class="btn secondary sm" href="/offerings/off_1">Open an offering</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card tour-step" id="step-2">
+          <span class="step-num">2</span>
+          <div>
+            <h2>The teacher's dashboard</h2>
+            <p>This is the single-teacher control room: totals, every offering, and every session with its enrolled count and note count. Nothing is hidden behind a second menu.</p>
+            <p class="step-look">Look for: the four stat tiles, the offering cards with “Public page / Schedule”, and the sessions table with “Open”.</p>
+            <div class="step-actions">
+              <form method="post" action="/demo/login/tutor"><button class="btn sm" type="submit">Open teacher dashboard</button></form>
+              <a class="btn secondary sm" href="/tutor/students">Open students page</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card tour-step" id="step-3">
+          <span class="step-num">3</span>
+          <div>
+            <h2>Publishing is two forms</h2>
+            <p>An <strong>offering</strong> is the product (subject, level, price, duration). A <strong>session</strong> is a dated slot under that offering, with the Teams link pasted in. That is the whole publishing model.</p>
+            <p class="step-look">Look for: how few fields are required, how the Teams link is the only integration, and the optional whiteboard toggle.</p>
+            <div class="step-actions">
+              <a class="btn sm" href="/tutor/offerings/new">New offering</a>
+              <a class="btn secondary sm" href="/tutor/sessions/new">Schedule a session</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card tour-step" id="step-4">
+          <span class="step-num">4</span>
+          <div>
+            <h2>The session console</h2>
+            <p>One page holds the meeting link, the enrolled students, and the lesson notes. The teacher can publish an article, attach a PDF or worksheet, and open the whiteboard from here.</p>
+            <p class="step-look">Look for: “Join on Teams”, “Add to calendar”, the enrolled-students list, and the note form with file upload.</p>
+            <div class="step-actions">
+              <form method="post" action="/demo/login/tutor"><button class="btn sm" type="submit">Sign in as teacher</button></form>
+              <a class="btn secondary sm" href="/tutor/sessions/ses_1">Open session console</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card tour-step" id="step-5">
+          <span class="step-num">5</span>
+          <div>
+            <h2>Now switch to the student</h2>
+            <p>The student dashboard is intentionally smaller: what you are enrolled in, the next session, the join button, and the materials. Browse-and-enroll covers everything else.</p>
+            <p class="step-look">Look for: “Join Teams”, the calendar download, the note download links, and the optional whiteboard page.</p>
+            <div class="step-actions">
+              <form method="post" action="/demo/login/student"><button class="btn sm" type="submit">Open student dashboard</button></form>
+              <a class="btn secondary sm" href="/sessions/ses_1">Open a session</a>
+              <a class="btn secondary sm" href="/sessions/ses_1/whiteboard">Whiteboard</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card tour-step" id="step-6">
+          <span class="step-num">6</span>
+          <div>
+            <h2>Check the privacy boundary</h2>
+            <p>Log out, then paste <code>/sessions/ses_1</code> into the address bar. You are sent to login. Sign in as a student who is not enrolled and the app returns “No access” instead of the session. Notes and files use the same check on the server.</p>
+            <p class="step-look">Look for: the redirect for anonymous visitors and the 403 page for outsiders — not just hidden buttons.</p>
+            <div class="step-actions">
+              <form method="post" action="/logout"><button class="btn secondary sm" type="submit">Log out and test it</button></form>
+            </div>
+          </div>
+        </article>
+
+        <article class="card tour-step" id="step-7">
+          <span class="step-num">7</span>
+          <div>
+            <h2>Reset before the next demo</h2>
+            <p>Anything you create stays in this demo store. One click puts the teacher, students, offerings, sessions and notes back exactly as they were — useful between client calls.</p>
+            <div class="step-actions">
+              <form method="post" action="/demo/reset"><button class="btn sm" type="submit">Reset demo data</button></form>
+              <a class="btn secondary sm" href="/">Back to the public site</a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+
+      <aside class="guide-side">
+        <div class="panel">
+          <h3>Demo accounts</h3>
+          <dl class="kv">
+            <dt>Teacher</dt><dd><%= teacher ? teacher.name : 'Teacher' %></dd>
+            <dt>Email</dt><dd>tutor@demo.com</dd>
+            <dt>Password</dt><dd>password123</dd>
+            <dt>Student</dt><dd><%= student ? student.name : 'Student' %></dd>
+            <dt>Email</dt><dd>student@demo.com</dd>
+            <dt>Password</dt><dd>password123</dd>
+          </dl>
+          <div class="divider"></div>
+          <div class="stack" style="gap:8px">
+            <form method="post" action="/demo/login/tutor"><button class="btn block sm" type="submit">Sign in as teacher</button></form>
+            <form method="post" action="/demo/login/student"><button class="btn secondary block sm" type="submit">Sign in as student</button></form>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>On this page</h3>
+          <ol class="guide-toc">
+            <li><a href="#step-1">Public landing page</a></li>
+            <li><a href="#step-2">Teacher dashboard</a></li>
+            <li><a href="#step-3">Publishing</a></li>
+            <li><a href="#step-4">Session console</a></li>
+            <li><a href="#step-5">Student experience</a></li>
+            <li><a href="#step-6">Privacy boundary</a></li>
+            <li><a href="#step-7">Reset the demo</a></li>
+          </ol>
+        </div>
+
+        <div class="panel">
+          <h3>Included in this build</h3>
+          <ul class="checklist">
+            <li>Landing page + live catalogue</li>
+            <li>Student self-registration</li>
+            <li>Teacher-managed enrollment</li>
+            <li>Offerings and dated sessions</li>
+            <li>Pasted Microsoft Teams links</li>
+            <li>Articles, notes and private downloads</li>
+            <li>Calendar invite (.ics)</li>
+            <li>Optional per-session whiteboard</li>
+            <li>Teacher students overview</li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <h3>Not included (by design)</h3>
+          <ul class="checklist muted-list">
+            <li>Payments — enroll is free in the demo</li>
+            <li>Email / WhatsApp reminders</li>
+            <li>Multiple tutors or public tutor signup</li>
+            <li>Automatic Teams meeting creation</li>
+            <li>Realtime collaborative whiteboard</li>
+          </ul>
+          <p class="small muted mb-0">Each item is a priced Phase 2/3 add-on, not a missing screen.</p>
+        </div>
+
+        <div class="panel">
+          <h3>Demo data</h3>
+          <dl class="kv">
+            <dt>Offerings</dt><dd><%= counts.offerings %></dd>
+            <dt>Sessions</dt><dd><%= counts.sessions %></dd>
+            <dt>Students</dt><dd><%= counts.students %></dd>
+            <dt>Enrollments</dt><dd><%= counts.enrollments %></dd>
+          </dl>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

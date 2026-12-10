@@ -1,0 +1,27 @@
+<%- include('partials/header') %>
+
+<section class="auth-wrap">
+  <div class="card auth-card">
+    <h1>Create your student account</h1>
+    <p class="muted sub">Register once, then enroll in sessions and join on Microsoft Teams.</p>
+
+    <% if (error) { %><div class="alert"><%= error %></div><% } %>
+
+    <form method="post" action="/register" class="form">
+      <label class="field">Full name
+        <input type="text" name="name" placeholder="Your name" autocomplete="name" required />
+      </label>
+      <label class="field">Email
+        <input type="email" name="email" placeholder="you@example.com" autocomplete="email" required />
+      </label>
+      <label class="field">Password
+        <input type="password" name="password" placeholder="At least 6 characters" autocomplete="new-password" minlength="6" required />
+      </label>
+      <button class="btn block" type="submit">Create account</button>
+    </form>
+
+    <p class="auth-foot">Already registered? <a href="/login">Log in</a></p>
+  </div>
+</section>
+
+<%- include('partials/footer') %>
