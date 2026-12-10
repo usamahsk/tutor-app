@@ -451,3 +451,4 @@ buyer only wants a landing page + registration + Teams link, that is the Launch 
 - Single teacher by design: public registration is student-only; add multi-tenancy only if the product changes.
 
 Each of these maps to a Phase 2/3 line item, which is exactly how you justify the quote.
+# tutor-app
