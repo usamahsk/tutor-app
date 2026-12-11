@@ -191,8 +191,34 @@ email, account management, course CRUD, basic dashboard.
 |---|---|---|
 | £34/h friend | £3,400 | **£3,900** |
 | £45/h standard | £4,500 | **£5,200** |
+| **$5/h (≈£4/h)** | **$500 (≈£395)** | **$575 (≈£455)** |
 
 This fits the original **£5,600** budget — with the optional complexity removed.
+
+### If the rate really is $5/hour
+
+| Scope | Hours | Cost at $5/h | Approx. GBP |
+|---|---|---|---|
+| Lean v1 | 100 | $500 | £395 |
+| Lean + 15% | 115 | $575 | £455 |
+| Full MVP | 180 | $900 | £710 |
+| Full MVP + 15% | 207 | $1,035 | £815 |
+| Production | 322 | $1,610 | £1,270 |
+| Production + 15% | 370 | $1,850 | £1,460 |
+
+At $5/h the **build is no longer the expensive part — hosting and support are.** £16–£60/month
+is £192–£720/year, which is the same order as the whole lean build. That changes the argument:
+
+- Do not cut features to save build money; the saving is only a few hundred dollars.
+- Cut features to reduce **maintenance and support**, which is the real long-term cost.
+- Prefer the cheapest stable stack (Supabase free tier, Vercel Pro, Resend free) and avoid
+  anything that needs babysitting.
+
+**Cost is not price.** $5/h is roughly £4/h; UK clients expect £35–£60/h for this work. If
+$5/h is what you pay a helper, your margin at a £3,900 quote is about 90%. If $5/h is what you
+charge the client, you are underpricing by roughly 10× and the low number can make the client
+doubt the quality. In that case, use a fixed project price (£3,900–£5,200) or a minimum fee,
+not an hourly rate.
 
 ### Monthly
 
