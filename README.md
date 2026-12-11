@@ -21,7 +21,11 @@ library, no gradients). All tokens live in `public/styles.css` under `:root`.
 **Docs:** [RUNBOOK.md](RUNBOOK.md) for install, handover, deployment and troubleshooting;
 [PRICING.md](PRICING.md) for the UK pricing sheet, acquaintance rates and add-ons;
 [QUOTE.md](QUOTE.md) for the four cumulative tiers (website → registrations → notes → whiteboard);
-[QUOTE-IN.md](QUOTE-IN.md) for the same tiers priced for the Indian market in INR.
+[QUOTE-IN.md](QUOTE-IN.md) for the same tiers priced for the Indian market in INR;
+[SCOPE-V2.md](SCOPE-V2.md) for the rewritten brief, [UK-INTEGRATIONS.md](UK-INTEGRATIONS.md)
+for Stripe/Teams/YouTube/email details, [ARCHITECTURE-ESTIMATE.md](ARCHITECTURE-ESTIMATE.md)
+for the 180/322-hour estimate, and [QUOTE-V2.md](QUOTE-V2.md) for how the £5,600 quote maps
+to the new scope.
 
 ---
 
