@@ -77,13 +77,15 @@ Student: clicks "Join live class" → opens the watch link
 ### Data model
 
 ```
-classes
+sessions
   id
   cohort_id
   start_at
   duration_min
   live_provider   'teams' | 'youtube' | 'other'
-  live_url        text
+  join_url        text      -- Teams join link (teacher + student)
+  watch_url       text      -- YouTube watch link (teacher + student)
+  studio_url      text      -- YouTube Studio (TEACHER ONLY, never sent to students)
   recording_url   text null
 ```
 
@@ -142,9 +144,135 @@ editing every page.
 
 ### Optional later
 
-- Microsoft Graph: create Teams meetings automatically (`OnlineMeetings.ReadWrite`) — paid add-on.
+- Microsoft Graph: create Teams meetings automatically — see §2a. Graph itself is free; the
+  cost is the M365 licence and the build time.
 - YouTube Data API: create scheduled live broadcasts automatically — OAuth + quota, more work.
 - Recording: after class, paste the recording URL into `recording_url` or upload it as material.
+
+---
+
+## 2a. Microsoft Graph — charges and setup
+
+### Does it cost money?
+
+**The API is free.** Microsoft Graph has no per-call, per-meeting or monthly fee, and creating
+the app registration in Microsoft Entra ID is free. You are not billed by Azure for Graph
+requests.
+
+The cost is the **licence on the organiser's account**:
+
+| Item | Cost | Notes |
+|---|---|---|
+| Graph API calls | **£0** | No metering for this workload |
+| Entra ID app registration | **£0** | Standard tenant |
+| Microsoft 365 Business Basic (includes Teams) | **£5.40/user/month ex VAT** | UK list price, paid yearly (Dec 2026) |
+| Business Basic **without** Teams | £4.20 | Cheaper, but cannot create Teams meetings |
+| Teams Essentials (partner/legacy) | ~£3–£4 | May not be orderable everywhere; confirm |
+| Student licences | **£0** | Students join as guests via the link |
+
+Only the **teacher/organiser** needs a licence. If the tutor already uses Microsoft 365 with
+Teams, the extra monthly cost is **£0**. If they are on a free/personal Teams account, Graph
+meeting creation is not available — personal Microsoft accounts are explicitly unsupported for
+`POST /me/onlineMeetings`.
+
+### What it costs to build
+
+| Task | Hours |
+|---|---|
+| App registration, OAuth 2.0 + PKCE, token storage/refresh | 3–5 |
+| Create/update/cancel meeting, error + retry handling | 2–3 |
+| UI button, fallback to manual paste, tests | 1–2 |
+| **Total** | **6–10 h** |
+
+At £45/h that is **£270–£450** of build time, not £2,400. The old £2,400 add-on price assumed
+a larger integration (calendar events, invites, multi-user). For a single teacher creating one
+meeting per session, 6–10 h is realistic. The licence is the recurring cost.
+
+### Setup
+
+1. **Entra ID → App registrations → New registration.** Redirect URI:
+   `https://app.example.co.uk/api/auth/microsoft/callback`.
+2. **API permissions → Microsoft Graph → Delegated:** `OnlineMeetings.ReadWrite` and
+   `User.Read`. Click **Grant admin consent** (some tenants require an administrator).
+3. **OAuth 2.0 authorization code + PKCE.** Store the refresh token encrypted, per teacher.
+   Access tokens last about an hour.
+4. **Create the meeting:**
+
+```http
+POST https://graph.microsoft.com/v1.0/me/onlineMeetings
+Content-Type: application/json
+
+{
+  "subject": "Y10 Maths — 1:1",
+  "startDateTime": "2026-12-15T16:00:00Z",
+  "endDateTime": "2026-12-15T17:00:00Z"
+}
+```
+
+The response contains `joinWebUrl`. Store it as `sessions.join_url`; the join endpoint
+redirects to it. The meeting expires 60 days after its start/end time (extended on update),
+which is fine for scheduled classes.
+
+### Gotchas
+
+- **Delegated vs application permission.** `/me/onlineMeetings` only works delegated.
+  `/users/{id}/onlineMeetings` with application permission needs an application access policy
+  configured by a tenant admin — more setup, not worth it for one teacher.
+- **Admin consent.** A school or company tenant may block user consent. Test with the teacher's
+  actual account before quoting the add-on.
+- **No calendar entry.** `POST /me/onlineMeetings` creates a standalone meeting that does not
+  appear in Outlook. If they want it on the calendar, use `POST /me/events` with
+  `isOnlineMeeting: true` instead.
+- **Throttling.** Handle `429` with `Retry-After`; normal tutoring volume is nowhere near the
+  limit.
+- **Fallback.** Keep the manual "paste join URL" field. If Graph fails, the teacher can still
+  run the class.
+
+---
+
+## 2b. The right YouTube URL
+
+There are two different links, and they must never be mixed up:
+
+| Link | Format | Who gets it |
+|---|---|---|
+| **Studio** (broadcast console) | `https://studio.youtube.com/video/VIDEO_ID/livestreaming` | **Teacher only** |
+| **Watch** (public page) | `https://www.youtube.com/watch?v=VIDEO_ID` | Students |
+| **Short watch** | `https://youtu.be/VIDEO_ID` | Students |
+| **Live** (redirects to watch) | `https://www.youtube.com/live/VIDEO_ID` | Students |
+| **Channel live** (always current stream) | `https://www.youtube.com/@handle/live` | Optional |
+
+How to get it: go live in YouTube Studio → open the stream → **Share** → copy the
+`youtu.be/...` link, or copy the URL from the watch page. Do **not** copy the browser URL while
+you are in Studio.
+
+Validation:
+
+```ts
+const YT_ID = /^[A-Za-z0-9_-]{11}$/;
+
+function parseYouTube(url: string) {
+  if (/^https:\/\/studio\.youtube\.com\//.test(url)) return { ok: false, reason: 'studio' };
+  const u = new URL(url);
+  if (u.hostname === 'youtu.be') {
+    const id = u.pathname.slice(1);
+    return YT_ID.test(id) ? { ok: true, id } : { ok: false };
+  }
+  if (/(^|\.)youtube\.com$/.test(u.hostname)) {
+    const id = u.searchParams.get('v') ?? u.pathname.match(/^\/live\/([^/]+)/)?.[1];
+    return id && YT_ID.test(id) ? { ok: true, id } : { ok: false };
+  }
+  return { ok: false };
+}
+```
+
+Store only `https` URLs. Reject `studio.youtube.com`, `localhost`, and anything not on the
+allowlist.
+
+**Unlisted is not private.** Anyone with the watch link can open and forward it. That is
+acceptable for a group class with no sensitive content, but rotate the stream link per term or
+cohort if leakage becomes a problem. There is no way to make a YouTube live stream
+enrollment-only; if that is a hard requirement, use Teams for group classes too.
 
 ---
 
