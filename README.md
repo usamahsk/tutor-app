@@ -26,7 +26,7 @@ library, no gradients). All tokens live in `public/styles.css` under `:root`.
 for the application/route/data/Stripe design, [UK-INTEGRATIONS.md](UK-INTEGRATIONS.md)
 for Stripe/Teams/YouTube/email details, [ARCHITECTURE-ESTIMATE.md](ARCHITECTURE-ESTIMATE.md)
 for the 180/322-hour estimate, and [QUOTE-V2.md](QUOTE-V2.md) for how the £5,600 quote maps
-to the new scope.
+to the new scope. [LEAN-V1.md](LEAN-V1.md) is the simplified ~100-hour version.
 
 ---
 
