@@ -1,8 +1,10 @@
 # TutorFlow v2 — Revised Scope (from client feedback)
 
 Captured 11 Dec 2026. This replaces the earlier "single-teacher 1:1" scope for this client.
-Pricing for this scope is reconciled in **[QUOTE-V2.md](QUOTE-V2.md)**; technical detail is in
-**[ARCHITECTURE-ESTIMATE.md](ARCHITECTURE-ESTIMATE.md)** and **[UK-INTEGRATIONS.md](UK-INTEGRATIONS.md)**.
+Pricing for this scope is reconciled in **[QUOTE-V2.md](QUOTE-V2.md)**; the application design
+(screens, routes, data model, Stripe) is in **[ARCHITECTURE-V2.md](ARCHITECTURE-V2.md)**;
+technical detail is in **[ARCHITECTURE-ESTIMATE.md](ARCHITECTURE-ESTIMATE.md)** and
+**[UK-INTEGRATIONS.md](UK-INTEGRATIONS.md)**.
 
 ---
 
